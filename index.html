@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>BlockWeb 1.0</title>
+<title>BlockWeb 3.1 — The Adventure Update</title>
 
 <style>
 *{box-sizing:border-box}
@@ -168,6 +168,7 @@ input{
     margin-top:3px;
     opacity:.85;
 }
+#worldClock{margin-top:4px;color:#ffe8a3;font-size:12px;font-weight:bold;letter-spacing:.5px;}
 
 #crosshair{
     position:absolute;
@@ -439,6 +440,43 @@ input{
     z-index:30;
 }
 
+
+/* BLOCKWEB 3.1 SYSTEMS */
+#inventory{width:min(820px,95vw)}
+#craftingPanel{margin-top:18px;padding-top:14px;border-top:3px solid #555}
+#craftingPanel h3{margin:0 0 8px;color:#222;text-shadow:1px 1px #fff}
+#recipeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px}
+.recipe{min-height:66px;padding:9px;background:#777;border:2px solid #333;color:#fff;text-align:left;cursor:pointer;text-shadow:1px 1px #222}
+.recipe:hover{background:#666}
+.recipe:disabled{opacity:.42;cursor:not-allowed}
+.recipe strong{display:block;font-size:13px;margin-bottom:4px}
+.recipe small{font-size:11px;line-height:1.35}
+#questPanel{display:none;position:absolute;right:12px;top:12px;width:225px;padding:10px 12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);color:white;text-shadow:1px 1px #000;font-size:12px;line-height:1.45}
+#questPanel strong{display:block;font-size:14px;margin-bottom:4px;color:#ffe18a}
+#questProgress{height:6px;background:#222;margin-top:7px;border:1px solid #000}
+#questFill{height:100%;width:0;background:#e4bd45;transition:width .2s}
+#toolInfo{display:none;position:absolute;left:50%;bottom:82px;transform:translateX(-50%);padding:4px 9px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;text-shadow:1px 1px #000;white-space:nowrap}
+#inventoryHint{line-height:1.5}
+/* 3.1 adventure interface */
+#inventory{width:min(940px,96vw);background:linear-gradient(145deg,#b8b8b8,#858585);border:4px solid #242424;box-shadow:inset 0 0 0 3px #e5e5e5,0 12px 35px #000b}
+#inventoryHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#inventoryHeader h2{margin:0;font-size:26px}
+#inventorySearch{width:min(270px,48vw);margin:0;padding:9px;border:2px solid #444}
+#inventoryGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.inventorySlot{min-height:68px;border:3px solid #454545;border-right-color:#aaa;border-bottom-color:#aaa;background:linear-gradient(145deg,#777,#626262);font-size:11px;position:relative;transition:transform .08s,background .08s}
+.inventorySlot:hover{background:#969696;transform:translateY(-2px)}
+.inventorySlot .itemIcon{font-size:23px;line-height:25px;text-shadow:none}
+.inventorySlot .count{position:absolute;right:5px;bottom:3px;margin:0;font-size:14px;text-shadow:2px 2px #222}
+.inventorySlot .itemName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+#inventoryHint{font-size:12px;color:#222}
+#commandPanel{display:none;position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(720px,94vw);padding:12px;background:rgba(15,18,22,.96);border:2px solid #aaa;box-shadow:0 8px 30px #000a;z-index:40;color:#fff}
+#commandLog{height:180px;overflow:auto;font:13px/1.5 monospace;color:#e8e8e8;white-space:pre-wrap;margin-bottom:8px}
+#commandForm{display:flex;gap:7px}
+#commandInput{flex:1;min-width:0;margin:0;background:#222;color:#fff;border:1px solid #999;font:14px monospace}
+#commandForm button{min-width:90px;margin:0;padding:8px;font-size:13px}
+@media(max-width:700px){#inventoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))}.inventorySlot{min-height:61px}#commandPanel{top:8%}}
+@media(max-width:700px){#questPanel{top:8px;right:8px;width:155px;font-size:10px}#questPanel strong{font-size:12px}#toolInfo{bottom:73px}}
+
 @media(max-width:700px){
     .title{font-size:45px}
 
@@ -459,7 +497,7 @@ input{
 
 <div id="menu" class="screen">
     <div class="title">BlockWeb</div>
-    <div class="subtitle">1.0 — Underground Update</div>
+    <div class="subtitle">3.0 — THE LIVING WORLD UPDATE</div>
     <button id="playButton">Play</button>
 </div>
 
@@ -507,8 +545,12 @@ input{
 </div>
 
 <div id="inventory">
-    <h2>Inventory</h2>
+    <div id="inventoryHeader"><h2>Backpack & Supplies</h2><input id="inventorySearch" placeholder="Search items..." autocomplete="off"></div>
     <div class="inventoryGrid" id="inventoryGrid"></div>
+    <div id="craftingPanel">
+        <h3>Workshop • Crafting</h3>
+        <div id="recipeGrid"></div>
+    </div>
     <div id="inventoryHint">
         Click an item to select it • Press E to close
     </div>
@@ -532,6 +574,7 @@ input{
     <div id="topInfo">
         <div id="modeLabel">SURVIVAL</div>
         <div id="coordinates">XYZ: 0 / 0 / 0</div>
+        <div id="worldClock">DAY 1 • 08:00 • PLAINS</div>
     </div>
 
     <div id="survivalBars">
@@ -541,6 +584,8 @@ input{
 
 </div>
 
+<div id="questPanel"><strong>FRONTIER JOURNAL</strong><span id="questText">Gather wood to begin.</span><div id="questProgress"><div id="questFill"></div></div></div>
+<div id="toolInfo">No tool equipped</div>
 <div id="crosshair"></div>
 
 <div id="breakProgress">
@@ -550,6 +595,7 @@ input{
 <div id="hotbar"></div>
 
 <div id="toast"></div>
+<div id="commandPanel"><div style="font-weight:bold;margin-bottom:7px;color:#ffe18a">BLOCKWEB COMMAND CONSOLE <span style="float:right;font-weight:normal;color:#bbb">/help</span></div><div id="commandLog">Commands are available in your world. Type /help to see them.</div><form id="commandForm"><input id="commandInput" placeholder="Type a command..." autocomplete="off" spellcheck="false"><button type="submit">Run</button></form><div style="font-size:11px;color:#aaa;margin-top:6px">Press T or / to open • Escape to close</div></div>
 
 <button id="leaveButton">Leave World</button>
 
@@ -558,8 +604,8 @@ input{
 <script>
 
 /* =========================================================
-   BLOCKWEB 1.0
-   UNDERGROUND UPDATE
+   BLOCKWEB 3.1
+   THE ADVENTURE UPDATE
 ========================================================= */
 
 let currentWorld=null;
@@ -589,7 +635,7 @@ const BLOCK_GLASS=9;
 const BLOCK_PLANKS=10;
 const BLOCK_BRICKS=11;
 
-/* ORES */
+// Ores and terrain additions
 const BLOCK_COAL=12;
 const BLOCK_IRON=13;
 const BLOCK_GOLD=14;
@@ -597,6 +643,38 @@ const BLOCK_LAPIS=15;
 const BLOCK_REDSTONE=16;
 const BLOCK_EMERALD=17;
 const BLOCK_DIAMOND=18;
+const BLOCK_SNOW=19;
+
+// Crafted equipment uses item IDs separate from world blocks.
+const ITEM_PLANKS=1001;
+const ITEM_STICKS=1002;
+const ITEM_WOOD_PICK=1010;
+const ITEM_STONE_PICK=1011;
+const ITEM_IRON_PICK=1012;
+const ITEM_WOOD_AXE=1020;
+const ITEM_STONE_AXE=1021;
+const ITEM_IRON_AXE=1022;
+const ITEM_TORCH=1030;
+const ITEM_RAW_MEAT=1040;
+const BLOCK_BONE=1050;
+const itemNames={
+    [ITEM_PLANKS]:"Planks",[ITEM_STICKS]:"Sticks",
+    [ITEM_WOOD_PICK]:"Wood Pickaxe",[ITEM_STONE_PICK]:"Stone Pickaxe",[ITEM_IRON_PICK]:"Iron Pickaxe",
+    [ITEM_WOOD_AXE]:"Wood Axe",[ITEM_STONE_AXE]:"Stone Axe",[ITEM_IRON_AXE]:"Iron Axe",[ITEM_TORCH]:"Torch",[ITEM_RAW_MEAT]:"Raw Meat",[BLOCK_BONE]:"Bone"
+};
+const recipes=[
+    {id:ITEM_PLANKS,name:"Wood → Planks",cost:{[BLOCK_WOOD]:1},out:ITEM_PLANKS,amount:4,desc:"1 Wood"},
+    {id:ITEM_STICKS,name:"Planks → Sticks",cost:{[ITEM_PLANKS]:2},out:ITEM_STICKS,amount:4,desc:"2 Planks"},
+    {id:ITEM_WOOD_PICK,name:"Wood Pickaxe",cost:{[ITEM_PLANKS]:3,[ITEM_STICKS]:2},out:ITEM_WOOD_PICK,amount:1,desc:"3 Planks + 2 Sticks"},
+    {id:ITEM_STONE_PICK,name:"Stone Pickaxe",cost:{[BLOCK_STONE]:3,[ITEM_STICKS]:2},out:ITEM_STONE_PICK,amount:1,desc:"3 Stone + 2 Sticks"},
+    {id:ITEM_IRON_PICK,name:"Iron Pickaxe",cost:{[BLOCK_IRON]:3,[ITEM_STICKS]:2},out:ITEM_IRON_PICK,amount:1,desc:"3 Iron Ore + 2 Sticks"},
+    {id:ITEM_WOOD_AXE,name:"Wood Axe",cost:{[ITEM_PLANKS]:3,[ITEM_STICKS]:2},out:ITEM_WOOD_AXE,amount:1,desc:"3 Planks + 2 Sticks"},
+    {id:ITEM_STONE_AXE,name:"Stone Axe",cost:{[BLOCK_STONE]:3,[ITEM_STICKS]:2},out:ITEM_STONE_AXE,amount:1,desc:"3 Stone + 2 Sticks"},
+    {id:ITEM_IRON_AXE,name:"Iron Axe",cost:{[BLOCK_IRON]:3,[ITEM_STICKS]:2},out:ITEM_IRON_AXE,amount:1,desc:"3 Iron Ore + 2 Sticks"},
+    {id:BLOCK_PLANKS,name:"Building Planks ×4",cost:{[ITEM_PLANKS]:1},out:BLOCK_PLANKS,amount:4,desc:"1 Crafted Plank"}
+];
+
+/* ORES */
 
 const placeableBlocks=[
     BLOCK_GRASS,
@@ -608,7 +686,8 @@ const placeableBlocks=[
     BLOCK_GRAVEL,
     BLOCK_GLASS,
     BLOCK_PLANKS,
-    BLOCK_BRICKS
+    BLOCK_BRICKS,
+    BLOCK_SNOW
 ];
 
 const inventoryBlocks=[
@@ -628,7 +707,8 @@ const inventoryBlocks=[
     BLOCK_LAPIS,
     BLOCK_REDSTONE,
     BLOCK_EMERALD,
-    BLOCK_DIAMOND
+    BLOCK_DIAMOND,
+    BLOCK_SNOW
 ];
 
 const allPlaceableBlocks=[
@@ -660,28 +740,14 @@ const blockNames={
     15:"Lapis Ore",
     16:"Redstone Ore",
     17:"Emerald Ore",
-    18:"Diamond Ore"
+    18:"Diamond Ore",
+    19:"Snow"
 };
 
 const DEFAULT_INVENTORY={
-    1:20,
-    2:20,
-    3:20,
-    4:10,
-    5:10,
-    7:20,
-    8:20,
-    9:10,
-    10:20,
-    11:20,
-
-    12:0,
-    13:0,
-    14:0,
-    15:0,
-    16:0,
-    17:0,
-    18:0
+    1:0,2:0,3:0,4:0,5:0,7:0,8:0,9:0,10:0,11:0,
+    12:0,13:0,14:0,15:0,16:0,17:0,18:0,19:0,
+    1001:0,1002:0,1010:0,1011:0,1012:0,1020:0,1021:0,1022:0,1030:0,1040:0
 };
 
 const breakTimes={
@@ -702,7 +768,8 @@ const breakTimes={
     15:2.2,
     16:2.4,
     17:2.5,
-    18:3.0
+    18:3.0,
+    19:.35
 };
 
 /* =========================================================
@@ -747,13 +814,8 @@ document.body.appendChild(
     renderer.domElement
 );
 
-scene.add(
-    new THREE.HemisphereLight(
-        0xffffff,
-        0x666666,
-        1.2
-    )
-);
+const skyLight=new THREE.HemisphereLight(0xffffff,0x666666,1.2);
+scene.add(skyLight);
 
 const sun=
     new THREE.DirectionalLight(
@@ -978,6 +1040,9 @@ makeOre(0,4,"#777","#e02b2b");
 makeOre(1,4,"#777","#40b84a");
 makeOre(2,4,"#777","#35e8ff");
 
+fillTile(3,4,"#edf5ff");
+for(let i=0;i<48;i++) pixel(3,4,Math.floor(Math.random()*16),Math.floor(Math.random()*16),Math.random()>.5?"#ffffff":"#c9e0f2");
+
 /* =========================================================
    TEXTURE
 ========================================================= */
@@ -1018,7 +1083,8 @@ const textureTiles={
     lapis:[3,3],
     redstone:[0,4],
     emerald:[1,4],
-    diamond:[2,4]
+    diamond:[2,4],
+    snow:[3,4]
 };
 
 const material=
@@ -1140,7 +1206,8 @@ function getTextureTile(type,face){
         15:"lapis",
         16:"redstone",
         17:"emerald",
-        18:"diamond"
+        18:"diamond",
+        19:"snow"
     };
 
     return textureTiles[
@@ -1220,6 +1287,17 @@ function seededRandom(x,z){
    TERRAIN
 ========================================================= */
 
+function biomeAt(x,z){
+    const seed=hashSeed(activeSeed);
+    const sx=(seed%1300)/97;
+    const sz=((seed>>9)%1300)/103;
+    const climate=Math.sin(x*.018+sx)+Math.cos(z*.016+sz)+Math.sin((x-z)*.009);
+    if(climate>1.15) return "snowy";
+    if(climate<-.95) return "desert";
+    if(climate>.15) return "forest";
+    return "plains";
+}
+
 function terrainHeight(x,z){
 
     const seed=hashSeed(activeSeed);
@@ -1227,19 +1305,14 @@ function terrainHeight(x,z){
     const sx=(seed%1000)/100;
     const sz=((seed>>10)%1000)/100;
 
+    const biome=biomeAt(x,z);
     const noise=
         Math.sin(x*.11+sx)*2.2+
         Math.cos(z*.13+sz)*2+
         Math.sin((x+z)*.045+sx)*3+
         Math.cos((x-z)*.075+sz)*1.5;
-
-    return Math.max(
-        2,
-        Math.min(
-            15,
-            Math.floor(7+noise)
-        )
-    );
+    const relief=biome==="desert"?noise*.45:biome==="snowy"?noise*1.65:biome==="forest"?noise*1.15:noise;
+    return Math.max(2,Math.min(19,Math.floor((biome==="desert"?6:biome==="snowy"?10:7)+relief)));
 }
 
 /* =========================================================
@@ -1432,11 +1505,12 @@ function generateChunk(cx,cz){
 
                 }else if(y===top){
 
-                    type=BLOCK_GRASS;
+                    const biome=biomeAt(x,z);
+                    type=biome==="desert"?BLOCK_SAND:biome==="snowy"?BLOCK_SNOW:BLOCK_GRASS;
 
                 }else if(y>=top-3){
 
-                    type=BLOCK_DIRT;
+                    type=biomeAt(x,z)==="desert"?BLOCK_SAND:BLOCK_DIRT;
 
                 }else{
 
@@ -1473,7 +1547,9 @@ function generateChunk(cx,cz){
             const top=
                 terrainHeight(x,z);
 
-            if(seededRandom(x,z)>.035)
+            const biome=biomeAt(x,z);
+            const treeChance=biome==="forest"?.085:biome==="plains"?.018:0;
+            if(seededRandom(x,z)>treeChance)
                 continue;
 
             const heights=[
@@ -1556,6 +1632,30 @@ function generateChunk(cx,cz){
                 }
             }
         }
+    }
+
+    /* Procedural ruins and tiny frontier camps, anchored inside each chunk. */
+    const structureRoll=seededRandom(startX+7,startZ+11);
+    if(structureRoll>.965){
+        const sx=startX+5+Math.floor(seededRandom(startX+2,startZ+8)*6);
+        const sz=startZ+5+Math.floor(seededRandom(startX+9,startZ+3)*6);
+        const base=terrainHeight(sx,sz);
+        const flat=[terrainHeight(sx+2,sz),terrainHeight(sx-2,sz),terrainHeight(sx,sz+2),terrainHeight(sx,sz-2)].every(h=>Math.abs(h-base)<=2);
+        if(flat){
+            const ruin=(x,y,z,type)=>blockMap.set(blockKey(x,y,z),{x,y,z,type,unbreakable:false});
+            for(let ox=-2;ox<=2;ox++)for(let oz=-2;oz<=2;oz++)if(Math.abs(ox)===2||Math.abs(oz)===2)ruin(sx+ox,base+1,sz+oz,BLOCK_BRICKS);
+            for(const [ox,oz] of [[-2,-2],[2,-2],[-2,2],[2,2]])for(let h=2;h<=4;h++)if(seededRandom(sx+ox,sz+oz+h)>.28)ruin(sx+ox,base+h,sz+oz,BLOCK_BRICKS);
+            ruin(sx,base+1,sz,BLOCK_GRAVEL);
+        }
+    }
+    const campRoll=seededRandom(startX+13,startZ+4);
+    if(campRoll>.986){
+        const sx=startX+6,sz=startZ+6,base=terrainHeight(sx,sz);
+        const put=(x,y,z,type)=>blockMap.set(blockKey(x,y,z),{x,y,z,type,unbreakable:false});
+        for(let ox=-2;ox<=2;ox++)for(let oz=-2;oz<=2;oz++)if(Math.abs(ox)===2||Math.abs(oz)===2)put(sx+ox,base+1,sz+oz,BLOCK_WOOD);
+        for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++)put(sx+ox,base+4,sz+oz,BLOCK_PLANKS);
+        for(let h=2;h<=3;h++)for(const [ox,oz] of [[-2,-2],[2,-2],[-2,2],[2,2]])put(sx+ox,base+h,sz+oz,BLOCK_WOOD);
+        put(sx,base+1,sz,BLOCK_GLASS);
     }
 
     applyChangesToChunk(chunk);
@@ -2066,6 +2166,7 @@ document.addEventListener(
     e=>{
 
         keys[e.code]=true;
+        if(commandOpen)return;
 
         if(
             e.code==="KeyE" &&
@@ -2092,6 +2193,12 @@ document.addEventListener(
                 openPause();
 
             return;
+        }
+
+        if(e.code==="KeyR" && currentWorld && currentWorld.mode==="survival" && getCount(ITEM_RAW_MEAT)>0){
+            removeItem(ITEM_RAW_MEAT,1);
+            player.hunger=Math.min(20,player.hunger+6);
+            updateSurvivalHUD();showToast("Ate raw meat • Hunger restored");
         }
 
         if(
@@ -2616,6 +2723,12 @@ function breakBlock(block){
 
     const type=block.type;
 
+    if(currentWorld.mode==="survival" && isOre(type)){
+        const tier=bestPickTier();
+        const required=(type===BLOCK_DIAMOND||type===BLOCK_EMERALD||type===BLOCK_GOLD)?2:(type===BLOCK_IRON||type===BLOCK_LAPIS||type===BLOCK_REDSTONE)?1:0;
+        if(tier<required){showToast("You need a stronger pickaxe!");return;}
+    }
+
     blockMap.delete(key);
 
     worldChanges.set(
@@ -2665,6 +2778,8 @@ renderer.domElement.addEventListener(
             return;
 
         if(e.button===0){
+
+            if(tryAttackMob()) return;
 
             if(
                 currentWorld.mode==="creative"
@@ -2918,11 +3033,9 @@ function resetInventory(){
 
     for(
         const type
-        of inventoryBlocks
+        of [...inventoryBlocks,...Object.keys(itemNames).map(Number)]
     ){
-
-        inventory[type]=
-            DEFAULT_INVENTORY[type]||0;
+        inventory[type]=DEFAULT_INVENTORY[type]||0;
     }
 }
 
@@ -2947,6 +3060,8 @@ function addItem(type,count=1){
 
     updateHotbar();
     updateInventoryUI();
+    updateToolInfo();
+    updateJournal();
 
     scheduleSave();
 }
@@ -2972,64 +3087,102 @@ function removeItem(type,count=1){
     return true;
 }
 
+function itemIcon(type){
+    const icons={1:"🌱",2:"🟫",3:"🪨",4:"🪵",5:"🍃",7:"🏖️",8:"⚪",9:"🪟",10:"🪚",11:"🧱",12:"⚫",13:"⛓️",14:"🟡",15:"🔷",16:"🔴",17:"💚",18:"💎",19:"❄️",1001:"🪵",1002:"🪄",1010:"⛏️",1011:"⛏️",1012:"⛏️",1020:"🪓",1021:"🪓",1022:"🪓",1030:"🔥",1040:"🍖",1050:"🦴"};
+    return icons[type]||"📦";
+}
 function updateInventoryUI(){
-
-    const grid=
-        document.getElementById(
-            "inventoryGrid"
-        );
-
+    const grid=document.getElementById("inventoryGrid");
+    if(!grid)return;
     grid.innerHTML="";
-
-    for(
-        const type
-        of inventoryBlocks
-    ){
-
-        const slot=
-            document.createElement("div");
-
-        slot.className=
-            "inventorySlot";
-
-        const count=
-            currentWorld &&
-            currentWorld.mode==="creative"
-                ?"∞"
-                :getCount(type);
-
-        slot.innerHTML=
-            `
-            <div>${blockNames[type]}</div>
-            <div class="count">${count}</div>
-            `;
-
+    const search=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();
+    const types=[...inventoryBlocks,...Object.keys(itemNames).map(Number)];
+    for(const type of types){
+        const name=blockNames[type]||itemNames[type]||"Unknown";
+        if(search&&!name.toLowerCase().includes(search))continue;
+        const count=currentWorld&&currentWorld.mode==="creative"?"∞":getCount(type);
+        const slot=document.createElement("div");
+        slot.className="inventorySlot";
+        slot.innerHTML=`<div class="itemIcon">${itemIcon(type)}</div><div class="itemName">${name}</div><div class="count">${count}</div>`;
+        slot.title=`${name} • ${count}`;
         slot.onclick=()=>{
-
-            /*
-              Ores can be selected in inventory,
-              but they are not yet on the 10-slot
-              hotbar. This is intentional for 1.0.
-            */
-
-            if(
-                placeableBlocks.includes(type)
-            ){
-
-                selectedBlock=type;
-                updateHotbar();
-
-            }else{
-
-                showToast(
-                    blockNames[type]+
-                    " is a mining resource"
-                );
-            }
+            if(placeableBlocks.includes(type)){selectedBlock=type;updateHotbar();showToast(`${name} selected`);}
+            else if(type===ITEM_RAW_MEAT){showToast("Raw meat • Press R to eat in Survival");}
+            else if(type>=ITEM_WOOD_PICK&&type<=ITEM_IRON_AXE){showToast(`${name} • Tools are equipped automatically`);}
+            else showToast(`${name} • Resource`);
         };
-
         grid.appendChild(slot);
     }
+    renderRecipes();
+}
+
+document.getElementById("inventorySearch")?.addEventListener("input",updateInventoryUI);
+
+function canCraft(recipe){
+    if(currentWorld&&currentWorld.mode==="creative")return true;
+    return Object.entries(recipe.cost).every(([id,n])=>getCount(Number(id))>=n);
+}
+function renderRecipes(){
+    const grid=document.getElementById("recipeGrid");
+    if(!grid)return;
+    grid.innerHTML="";
+    recipes.forEach(recipe=>{
+        const b=document.createElement("button");
+        b.className="recipe";
+        b.disabled=!canCraft(recipe);
+        const costs=Object.entries(recipe.cost).map(([id,n])=>`${itemNames[id]||blockNames[id]||id} ×${n}`).join(" + ");
+        b.innerHTML=`<strong>${recipe.name}</strong><small>${costs} → ${recipe.amount} ${itemNames[recipe.out]}</small>`;
+        b.onclick=()=>craftItem(recipe);
+        grid.appendChild(b);
+    });
+}
+function craftItem(recipe){
+    if(!canCraft(recipe)){showToast("Not enough materials");return;}
+    if(!(currentWorld&&currentWorld.mode==="creative")){
+        for(const [id,n] of Object.entries(recipe.cost))removeItem(Number(id),n);
+    }
+    addItem(recipe.out,recipe.amount);
+    showToast(`Crafted ${itemNames[recipe.out]} ×${recipe.amount}`);
+    updateToolInfo();
+    updateJournal();
+}
+function bestPickTier(){
+    if(getCount(ITEM_IRON_PICK)>0)return 2;
+    if(getCount(ITEM_STONE_PICK)>0)return 1;
+    if(getCount(ITEM_WOOD_PICK)>0)return 0;
+    return -1;
+}
+function isOre(type){return [BLOCK_COAL,BLOCK_IRON,BLOCK_GOLD,BLOCK_LAPIS,BLOCK_REDSTONE,BLOCK_EMERALD,BLOCK_DIAMOND].includes(type);}
+function effectiveBreakTime(block){
+    let time=breakTimes[block.type]||1;
+    if(isOre(block.type)){
+        const tier=bestPickTier();
+        const required=(block.type===BLOCK_DIAMOND||block.type===BLOCK_EMERALD||block.type===BLOCK_GOLD)?2:(block.type===BLOCK_IRON||block.type===BLOCK_LAPIS||block.type===BLOCK_REDSTONE)?1:0;
+        if(tier<required)return time*3.5;
+        return time/(tier===2?2.5:tier===1?1.7:1.15);
+    }
+    if([BLOCK_WOOD,BLOCK_PLANKS,BLOCK_LEAVES].includes(block.type)&&getCount(ITEM_WOOD_AXE)+getCount(ITEM_STONE_AXE)+getCount(ITEM_IRON_AXE)>0)time*=.45;
+    if([BLOCK_STONE,BLOCK_BRICKS].includes(block.type)&&bestPickTier()>=0)time*=bestPickTier()===2?.45:.7;
+    return time;
+}
+function updateToolInfo(){
+    const label=document.getElementById("toolInfo");
+    if(!label)return;
+    const tool=getCount(ITEM_IRON_PICK)?ITEM_IRON_PICK:getCount(ITEM_STONE_PICK)?ITEM_STONE_PICK:getCount(ITEM_WOOD_PICK)?ITEM_WOOD_PICK:getCount(ITEM_IRON_AXE)?ITEM_IRON_AXE:getCount(ITEM_STONE_AXE)?ITEM_STONE_AXE:getCount(ITEM_WOOD_AXE)?ITEM_WOOD_AXE:null;
+    label.textContent=tool?`Equipped: ${itemNames[tool]} (automatic)`:"No tool equipped • craft one in E";
+}
+function updateJournal(){
+    if(!currentWorld)return;
+    const text=document.getElementById("questText"),fill=document.getElementById("questFill");
+    if(!text||!fill)return;
+    const wood=getCount(BLOCK_WOOD),planks=getCount(ITEM_PLANKS),pick=getCount(ITEM_WOOD_PICK)+getCount(ITEM_STONE_PICK)+getCount(ITEM_IRON_PICK),iron=getCount(BLOCK_IRON),diamond=getCount(BLOCK_DIAMOND);
+    let msg="Gather wood, then open your inventory (E) to make planks.";let progress=Math.min(100,wood*20);
+    if(wood>=1){msg="Turn wood into planks, then craft sticks.";progress=Math.min(100,planks*25);}
+    if(planks>=3){msg="Craft a pickaxe and head underground.";progress=pick?55:35;}
+    if(pick){msg="Mine iron and upgrade to an iron pickaxe.";progress=Math.min(80,55+iron*5);}
+    if(getCount(ITEM_IRON_PICK)>0){msg="Find diamonds deep underground. The frontier is yours.";progress=Math.min(95,80+diamond*5);}
+    if(diamond>0){msg="Milestone complete: Diamond prospector! Keep building your world.";progress=100;}
+    text.textContent=msg;fill.style.width=progress+"%";
 }
 
 function toggleInventory(){
@@ -3219,6 +3372,8 @@ function saveCurrentWorld(){
         hunger:player.hunger
     };
 
+    currentWorld.dayTime=currentWorld.dayTime??.32;
+    currentWorld.dayNumber=currentWorld.dayNumber||1;
     currentWorld.updatedAt=
         Date.now();
 
@@ -3272,6 +3427,9 @@ document.addEventListener(
 
 function clearWorld(){
 
+    clearMobs();
+    mobSpawnTimer=0;
+
     for(
         const chunk
         of chunks.values()
@@ -3312,6 +3470,9 @@ function loadWorld(world){
             world.seed||
             "default"
         );
+    world.dayTime=typeof world.dayTime==="number"?world.dayTime:.32;
+    world.dayNumber=world.dayNumber||1;
+    updateWorldClock(0);
 
     worldChanges=new Map();
 
@@ -3334,7 +3495,7 @@ function loadWorld(world){
 
         for(
             const type
-            of inventoryBlocks
+            of [...inventoryBlocks,...Object.keys(itemNames).map(Number)]
         ){
 
             if(
@@ -3422,6 +3583,8 @@ function loadWorld(world){
     document.getElementById(
         "leaveButton"
     ).style.display="block";
+    document.getElementById("questPanel").style.display="block";
+    document.getElementById("toolInfo").style.display="block";
 
     document.getElementById(
         "modeLabel"
@@ -3433,6 +3596,9 @@ function loadWorld(world){
     updateHotbar();
     updateInventoryUI();
     updateSurvivalHUD();
+    updateToolInfo();
+    updateJournal();
+    document.getElementById("toolInfo").textContent=world.mode==="survival"?"WASD move • Click to attack • R eat meat • E inventory":"Creative • F toggle flight";
 
     renderer.domElement
         .requestPointerLock();
@@ -3579,6 +3745,8 @@ function showWorldMenu(){
     document.getElementById(
         "leaveButton"
     ).style.display="none";
+    document.getElementById("questPanel").style.display="none";
+    document.getElementById("toolInfo").style.display="none";
 
     document.getElementById(
         "worldMenu"
@@ -3889,8 +4057,7 @@ function updateBreaking(dt){
         breakProgress=0;
     }
 
-    const time=
-        breakTimes[block.type]||1;
+    const time=effectiveBreakTime(block);
 
     breakProgress+=
         dt/time;
@@ -3912,6 +4079,198 @@ function updateBreaking(dt){
         breakBlock(block);
 
         resetBreaking();
+    }
+}
+
+/* =========================================================
+   CREATURES • PASSIVE LIFE AND NIGHT THREATS
+========================================================= */
+
+const mobs=[];
+const mobRaycaster=new THREE.Raycaster();
+let mobSpawnTimer=0;
+let playerAttackCooldown=0;
+
+function createMob(kind,x,z){
+    const group=new THREE.Group();
+    const palette={zombie:{body:0x397b48,head:0x4f9a59,legs:0x263f83},skeleton:{body:0xd7d4c8,head:0xe9e5d8,legs:0x77736a},sheep:{body:0xe8e8df,head:0xc9b4a8,legs:0x554b48},pig:{body:0xb86b83,head:0xd18b9c,legs:0x754653},cow:{body:0xeee9dd,head:0x8b6048,legs:0x554438},chicken:{body:0xf1eee4,head:0xe9e0cc,legs:0xd6a52c}};
+    const colors=palette[kind]||palette.pig;
+    const mat=c=>new THREE.MeshLambertMaterial({color:c});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.8,.75,.48),mat(colors.body));
+    body.position.y=.9; group.add(body);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),mat(colors.head));
+    head.position.set(0,1.48,.02); group.add(head);
+    for(const side of [-1,1]){
+        const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,.24),mat(colors.legs));
+        leg.position.set(side*.2,.28,0); group.add(leg);
+    }
+    if(kind==="zombie"||kind==="skeleton"){
+        const armMat=mat(colors.head);
+        for(const side of [-1,1]){
+            const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.65,.22),armMat);
+            arm.position.set(side*.52,.95,.18); group.add(arm);
+        }
+    }
+    group.position.set(x,terrainHeight(Math.floor(x),Math.floor(z))+1,z);
+    scene.add(group);
+    mobs.push({kind,mesh:group,hp:(kind==="zombie"||kind==="skeleton")?12:6,attackTimer:0,wanderTimer:0,dir:Math.random()*Math.PI*2});
+}
+
+function clearMobs(){
+    for(const mob of mobs) scene.remove(mob.mesh);
+    mobs.length=0;
+}
+
+function updateMobs(dt){
+    if(!currentWorld||currentWorld.mode!=="survival") return;
+    mobSpawnTimer+=dt;
+    playerAttackCooldown=Math.max(0,playerAttackCooldown-dt);
+    const night=currentWorld.dayTime<.22||currentWorld.dayTime>.78;
+    if(mobSpawnTimer>5&&mobs.length<8){
+        mobSpawnTimer=0;
+        const roll=Math.random();
+        const kind=night?(roll<.62?"zombie":"skeleton"):(roll<.28?"sheep":roll<.55?"pig":roll<.8?"cow":"chicken");
+        const angle=Math.random()*Math.PI*2;
+        const distance=13+Math.random()*12;
+        const x=Math.floor(player.position.x+Math.cos(angle)*distance);
+        const z=Math.floor(player.position.z+Math.sin(angle)*distance);
+        createMob(kind,x+.5,z+.5);
+    }
+    for(let i=mobs.length-1;i>=0;i--){
+        const mob=mobs[i];
+        const dx=player.position.x-mob.mesh.position.x;
+        const dz=player.position.z-mob.mesh.position.z;
+        const dist=Math.hypot(dx,dz);
+        if(dist>48){scene.remove(mob.mesh);mobs.splice(i,1);continue;}
+        let vx=0,vz=0;
+        if((mob.kind==="zombie"||mob.kind==="skeleton")&&night){
+            if(dist>1.15){vx=dx/(dist||1)*1.55;vz=dz/(dist||1)*1.55;}
+            mob.attackTimer-=dt;
+            if(dist<1.5&&mob.attackTimer<=0){mob.attackTimer=1.35;damagePlayer(2);showToast(`A ${mob.kind} hit you!`);}
+        }else{
+            mob.wanderTimer-=dt;
+            if(mob.wanderTimer<=0){mob.wanderTimer=2+Math.random()*4;mob.dir=Math.random()*Math.PI*2;}
+            vx=Math.cos(mob.dir)*.45;vz=Math.sin(mob.dir)*.45;
+            if(dist<2){vx=-dx/(dist||1)*.8;vz=-dz/(dist||1)*.8;}
+        }
+        const nx=mob.mesh.position.x+vx*dt;
+        const nz=mob.mesh.position.z+vz*dt;
+        mob.mesh.position.x=nx;mob.mesh.position.z=nz;
+        mob.mesh.position.y=terrainHeight(Math.floor(nx),Math.floor(nz))+1;
+        if(Math.abs(vx)+Math.abs(vz)>.01) mob.mesh.rotation.y=Math.atan2(vx,vz);
+    }
+}
+
+function tryAttackMob(){
+    if(!currentWorld||currentWorld.mode!=="survival"||playerAttackCooldown>0||!mobs.length) return false;
+    mobRaycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+    const targets=[];
+    for(const mob of mobs) mob.mesh.traverse(o=>{if(o.isMesh)targets.push(o);});
+    const hits=mobRaycaster.intersectObjects(targets,false);
+    if(!hits.length||hits[0].distance>4) return false;
+    let group=hits[0].object;
+    while(group&& !mobs.some(m=>m.mesh===group)) group=group.parent;
+    const mob=mobs.find(m=>m.mesh===group);
+    if(!mob) return false;
+    mob.hp-=4;playerAttackCooldown=.45;
+    mob.mesh.scale.setScalar(mob.hp>0?1.04:1);
+    if(mob.hp<=0){
+        scene.remove(mob.mesh);mobs.splice(mobs.indexOf(mob),1);
+        if(["sheep","pig","cow","chicken"].includes(mob.kind)){addItem(ITEM_RAW_MEAT,mob.kind==="cow"?2:1);showToast(`${mob.kind} defeated • Raw meat collected`);}
+        else {addItem(BLOCK_BONE,1);showToast(`${mob.kind} defeated • Bone collected`);}
+    }else showToast(`${mob.kind.toUpperCase()} • ${mob.hp} health`);
+    return true;
+}
+
+/* =========================================================
+   COMMAND CONSOLE
+========================================================= */
+let commandOpen=false;
+function commandSay(message){
+    const log=document.getElementById("commandLog");
+    log.textContent+=`\n${message}`;log.scrollTop=log.scrollHeight;
+}
+function openCommands(){
+    if(!currentWorld||inventoryOpen||paused||deathScreenVisible)return;
+    commandOpen=true;keys.KeyT=false;keys.Slash=false;document.getElementById("commandPanel").style.display="block";
+    if(pointerLocked)document.exitPointerLock();
+    setTimeout(()=>document.getElementById("commandInput").focus(),0);
+}
+function closeCommands(){commandOpen=false;document.getElementById("commandPanel").style.display="none";if(currentWorld&&!inventoryOpen&&!paused&&!deathScreenVisible)renderer.domElement.requestPointerLock();}
+function runCommand(raw){
+    const args=raw.trim().replace(/^\//,"").split(/\s+/);const cmd=(args.shift()||"").toLowerCase();
+    if(!cmd)return;
+    const names={grass:BLOCK_GRASS,dirt:BLOCK_DIRT,stone:BLOCK_STONE,wood:BLOCK_WOOD,leaves:BLOCK_LEAVES,sand:BLOCK_SAND,gravel:BLOCK_GRAVEL,glass:BLOCK_GLASS,planks:ITEM_PLANKS,coal:BLOCK_COAL,iron:BLOCK_IRON,gold:BLOCK_GOLD,lapis:BLOCK_LAPIS,redstone:BLOCK_REDSTONE,emerald:BLOCK_EMERALD,diamond:BLOCK_DIAMOND,snow:BLOCK_SNOW,meat:ITEM_RAW_MEAT,bone:BLOCK_BONE,torch:ITEM_TORCH};
+    const help="/help, /gamemode survival|creative, /time set day|night|noon, /give item [amount], /tp x y z, /summon zombie|skeleton|sheep|pig|cow|chicken, /locate structure, /heal, /clear, /seed";
+    if(cmd==="help"){commandSay(help);return;}
+    if(cmd==="gamemode"){
+        const mode=(args[0]||"").toLowerCase();if(!["survival","creative"].includes(mode)){commandSay("Usage: /gamemode survival|creative");return;}
+        currentWorld.mode=mode;document.getElementById("modeLabel").textContent=mode.toUpperCase();
+        if(mode==="creative"){player.health=20;player.hunger=20;player.flying=false;}updateSurvivalHUD();updateHotbar();updateInventoryUI();scheduleSave();commandSay(`Game mode changed to ${mode}.`);return;
+    }
+    if(cmd==="time"){
+        if(args[0]!=="set"){commandSay("Usage: /time set day|night|noon");return;}
+        const t=(args[1]||"").toLowerCase();currentWorld.dayTime=t==="day"?.32:t==="night"?.82:t==="noon"?.5:null;
+        if(currentWorld.dayTime===null){commandSay("Unknown time. Choose day, noon or night.");return;}updateWorldClock(0);scheduleSave();commandSay(`Time set to ${t}.`);return;
+    }
+    if(cmd==="give"){
+        const id=names[(args[0]||"").toLowerCase()];const amount=Math.max(1,Math.min(64,parseInt(args[1]||"1",10)||1));if(!id){commandSay("Unknown item. Try /give stone 16");return;}addItem(id,amount);commandSay(`Added ${amount} × ${args[0]}.`);return;
+    }
+    if(cmd==="tp"){
+        if(args.length<3){commandSay("Usage: /tp x y z");return;}const xyz=args.slice(0,3).map(Number);if(xyz.some(n=>!Number.isFinite(n))){commandSay("Coordinates must be numbers.");return;}player.position.set(xyz[0],Math.max(WORLD_BOTTOM+3,xyz[1]),xyz[2]);player.velocity.set(0,0,0);updateChunks(true);scheduleSave();commandSay(`Teleported to ${xyz.join(" ")}.`);return;
+    }
+    if(cmd==="summon"){
+        const kind=(args[0]||"").toLowerCase();if(!["zombie","skeleton","sheep","pig","cow","chicken"].includes(kind)){commandSay("Usage: /summon zombie|skeleton|sheep|pig|cow|chicken");return;}const x=Math.floor(player.position.x+Math.sin(player.yaw)*4),z=Math.floor(player.position.z-Math.cos(player.yaw)*4);createMob(kind,x+.5,z+.5);commandSay(`Summoned ${kind}.`);return;
+    }
+    if(cmd==="locate"){
+        if((args[0]||"")!=="structure"){commandSay("Usage: /locate structure");return;}let best=null;for(const c of chunks.values()){const x=c.cx*16+8,z=c.cz*16+8;if(Math.hypot(x-player.position.x,z-player.position.z)>180)continue;if(seededRandom(c.cx*16+7,c.cz*16+11)>.965){best={x,z};break;}}commandSay(best?`Nearest ruin area: approximately ${best.x}, ${best.z}.`:"No known ruin nearby. Explore farther!");return;
+    }
+    if(cmd==="heal"){player.health=20;player.hunger=20;updateSurvivalHUD();commandSay("Health and hunger restored.");return;}
+    if(cmd==="clear"){commandSay("Command output cleared.");document.getElementById("commandLog").textContent="BLOCKWEB COMMAND CONSOLE";return;}
+    if(cmd==="seed"){commandSay(`World seed: ${activeSeed}`);return;}
+    commandSay(`Unknown command: /${cmd}. Type /help.`);
+}
+document.getElementById("commandForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("commandInput");const value=input.value;input.value="";commandSay(`> ${value}`);runCommand(value);});
+document.addEventListener("keydown",e=>{
+    if(commandOpen){if(e.code==="Escape"){e.preventDefault();closeCommands();}return;}
+    if(currentWorld&&!inventoryOpen&&!paused&&!deathScreenVisible&&(e.code==="KeyT"||e.code==="Slash")) {e.preventDefault();openCommands();}
+});
+
+/* =========================================================
+   WORLD CLOCK • DAY / NIGHT
+========================================================= */
+
+let worldClockDisplayTimer=0;
+
+function updateWorldClock(dt){
+    if(!currentWorld) return;
+    const previous=currentWorld.dayTime??.32;
+    currentWorld.dayTime=(previous+dt/240)%1;
+    const t=currentWorld.dayTime;
+    if(t<previous) currentWorld.dayNumber=(currentWorld.dayNumber||1)+1;
+    const angle=t*Math.PI*2-Math.PI/2;
+    const daylight=Math.max(0,Math.sin(angle));
+    const twilight=Math.max(0,1-Math.abs(daylight)*1.7);
+    const night=new THREE.Color(0x101a32);
+    const day=new THREE.Color(0x87ceeb);
+    const dusk=new THREE.Color(0xe59a69);
+    const sky=night.clone().lerp(day,Math.pow(daylight,.65));
+    if(twilight>.25) sky.lerp(dusk,Math.min(.55,twilight*.55));
+    scene.background.copy(sky);
+    scene.fog.color.copy(sky);
+    sun.intensity=.12+daylight*1.55;
+    skyLight.intensity=.28+daylight*.95;
+    sun.position.set(Math.cos(angle)*100,Math.sin(angle)*130,50);
+    worldClockDisplayTimer+=dt;
+    if(worldClockDisplayTimer>.5){
+        worldClockDisplayTimer=0;
+        const total=Math.floor(t*24000);
+        const hours=Math.floor(total/1000)%24;
+        const minutes=Math.floor((total%1000)*.06);
+        const dayNumber=(currentWorld.dayNumber||1);
+        const biome=biomeAt(Math.floor(player.position.x),Math.floor(player.position.z)).toUpperCase();
+        const el=document.getElementById("worldClock");
+        if(el) el.textContent=`DAY ${dayNumber} • ${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")} • ${biome}`;
     }
 }
 
@@ -3948,6 +4307,8 @@ function animate(){
 
         updatePlayer(dt);
         updateBreaking(dt);
+        updateWorldClock(dt);
+        updateMobs(dt);
 
         chunkTimer+=dt;
 
@@ -3986,6 +4347,8 @@ function animate(){
 updateHotbar();
 updateInventoryUI();
 updateSurvivalHUD();
+updateToolInfo();
+updateJournal();
 
 animate();
 
